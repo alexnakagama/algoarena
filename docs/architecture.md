@@ -31,6 +31,7 @@ Slow motion changes the clock's rate. A replay seeks backwards and plays again.
 | `src/race/grid-input.ts`                    | Seeded solvable grids: scattered walls or a maze, in three sizes                            |
 | `src/race/sort-race.ts`                     | Records every sorting lane and creates its controller                                       |
 | `src/race/path-race.ts`                     | Records every pathfinding lane and creates its controller                                   |
+| `src/race/race-link.ts`                     | Turns a race's settings into a URL query and back                                           |
 | `src/race/ranking.ts`                       | Ranks lanes by cost                                                                         |
 | `src/race/sort-playback.ts`                 | Rebuilds one lane's array at any tick                                                       |
 | `src/race/path-playback.ts`                 | Rebuilds one lane's search at any tick                                                      |

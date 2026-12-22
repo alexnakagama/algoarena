@@ -1,3 +1,5 @@
+Status: done 2026-12-22
+
 # Shareable race links
 
 **Goal:** Opening a link such as `?mode=sort&seed=7&size=64&shape=reversed` loads that exact race. A "Copy link" button and the address bar both provide it.

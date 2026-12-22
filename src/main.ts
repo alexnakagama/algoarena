@@ -3,10 +3,13 @@ import type { LoadedRace, Mode } from "./modes/mode";
 import { pathMode } from "./modes/path-mode";
 import { sortMode } from "./modes/sort-mode";
 import { REPLAY_RATE } from "./race/race-controller";
+import { formatRaceLink, parseRaceLink } from "./race/race-link";
 import "./style.css";
 
 /** A longer gap than this, such as a hidden tab, pauses the race's clock instead of jumping it. */
 const MAX_FRAME_MS = 100;
+/** How long the "Copy link" button shows whether it worked. */
+const COPY_FEEDBACK_MS = 2000;
 
 function find<T extends Element>(selector: string): T {
   const element = document.querySelector<T>(selector);
@@ -23,6 +26,7 @@ const speed = find<HTMLSelectElement>("#speed");
 const replayButton = find<HTMLButtonElement>("#replay");
 const skipButton = find<HTMLButtonElement>("#skip");
 const muteButton = find<HTMLButtonElement>("#mute");
+const copyButton = find<HTMLButtonElement>("#copy-link");
 const status = find<HTMLElement>("#status");
 const canvas = find<HTMLCanvasElement>("#track");
 const rankingList = find<HTMLOListElement>("#ranking");
@@ -31,6 +35,8 @@ const context = canvas.getContext("2d");
 if (!context) throw new Error("Canvas 2D is not available");
 
 let race: LoadedRace;
+/** The link query for the loaded race, which unsubmitted form edits don't change. */
+let raceQuery: string;
 let audio: RaceAudio | undefined;
 let muted = false;
 
@@ -61,10 +67,49 @@ function showModeFields(): void {
 
 function loadRace(): void {
   const mode = selectedMode();
-  race = mode.load(new FormData(setup));
+  const data = new FormData(setup);
+  race = mode.load(data);
+  raceQuery = formatRaceLink(mode === pathMode ? "path" : "sort", data);
   race.controller.setRate(Number(speed.value));
   canvas.setAttribute("aria-label", mode.label);
   rankingList.replaceChildren();
+}
+
+/** Fills the form from the page's link. A missing or invalid link leaves it as it is. */
+function applyLink(): void {
+  const link = parseRaceLink(location.search);
+  if (!link) return;
+  modeSelect.value = link.mode;
+  for (const [name, value] of Object.entries(link.fields)) {
+    const field = setup.elements.namedItem(name);
+    if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
+      field.value = value;
+    }
+  }
+}
+
+/** Puts the loaded race in the address bar, without adding a history entry. */
+function showLink(): void {
+  history.replaceState(null, "", `${location.pathname}?${raceQuery}`);
+}
+
+let copyReset: number | undefined;
+
+/** Feedback goes on the button, since `frame()` overwrites the status every frame. */
+async function copyLink(): Promise<void> {
+  showLink();
+  let label = "Link copied";
+  try {
+    // `navigator.clipboard` is missing outside HTTPS and localhost.
+    await navigator.clipboard.writeText(location.href);
+  } catch {
+    label = "Copy from address bar";
+  }
+  copyButton.textContent = label;
+  window.clearTimeout(copyReset);
+  copyReset = window.setTimeout(() => {
+    copyButton.textContent = "Copy link";
+  }, COPY_FEEDBACK_MS);
 }
 
 function showRanking(): void {
@@ -129,13 +174,17 @@ setup.addEventListener("submit", (event) => {
   event.preventDefault();
   unlockAudio();
   loadRace();
+  showLink();
   race.controller.play();
 });
 
 modeSelect.addEventListener("change", () => {
   showModeFields();
   // An invalid seed or size keeps the old race until the form is submitted.
-  if (setup.reportValidity()) loadRace();
+  if (setup.reportValidity()) {
+    loadRace();
+    showLink();
+  }
 });
 
 pauseButton.addEventListener("click", togglePause);
@@ -156,6 +205,8 @@ muteButton.addEventListener("click", () => {
   audio?.setMuted(muted);
 });
 
+copyButton.addEventListener("click", copyLink);
+
 // Space toggles pause everywhere except in form fields. A focused button would otherwise
 // also be clicked by it, on key down or key up depending on the browser.
 const isPauseKey = (event: KeyboardEvent) =>
@@ -173,6 +224,7 @@ window.addEventListener("keyup", (event) => {
 });
 
 // The browser may restore the selected mode on reload.
+applyLink();
 showModeFields();
 loadRace();
 requestAnimationFrame(frame);
