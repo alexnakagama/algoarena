@@ -35,7 +35,9 @@ describe("path playback", () => {
     finalFrames().frames.forEach((frame, i) => {
       expect(frame.finished).toBe(true);
       expect(frame.active).toBeUndefined();
-      expect(frame.visited.filter(Boolean)).toHaveLength(race.lanes[i]?.trace.cost ?? 0);
+      const cost = race.lanes[i]?.trace.cost ?? 0;
+      const orders = frame.visitOrder.filter(Boolean).sort((a, b) => a - b);
+      expect(orders).toEqual(Array.from({ length: cost }, (_, visit) => visit + 1));
       expect(frame.path).toHaveLength((race.lanes[i]?.steps ?? 0) + 1);
     });
   });
@@ -44,12 +46,13 @@ describe("path playback", () => {
     const { controller } = finalFrames();
     controller.restart();
     for (const frame of controller.advance(0)) {
-      expect(frame.visited.some(Boolean)).toBe(false);
+      expect(frame.visitOrder.some(Boolean)).toBe(false);
       expect(frame.path).toEqual([]);
       expect(frame.finished).toBe(false);
     }
     for (const frame of controller.advance(100)) {
-      expect(frame.visited.filter(Boolean)).toHaveLength(frame.newEvents.length);
+      expect(frame.visitOrder.filter(Boolean)).toHaveLength(frame.newEvents.length);
+      expect(Math.max(...frame.visitOrder)).toBe(frame.newEvents.length);
       expect(frame.active).toBeDefined();
     }
     controller.skipToEnd();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REPLAY_LEAD_TICKS, REPLAY_RATE } from "./race-controller";
+import { RaceController, REPLAY_LEAD_TICKS, REPLAY_RATE } from "./race-controller";
 import { createSortController, createSortRace, SORT_TICKS_PER_SECOND } from "./sort-race";
 
 const race = createSortRace({ seed: 3, size: 64, shape: "random" });
@@ -79,5 +79,39 @@ describe("RaceController", () => {
     controller.play();
     controller.advance(msFor(winnerCost + 1));
     expect(controller.canReplay).toBe(true);
+  });
+
+  it("counts each lane's ticks up to its cost", () => {
+    const controller = createSortController(race);
+    controller.play();
+    const early = controller.advance(msFor(10.5));
+    expect(early.map((lane) => lane.ticks)).toEqual([10, 10, 10, 10]);
+    expect(early.every((lane) => lane.place === undefined)).toBe(true);
+    controller.skipToEnd();
+    expect(controller.advance(0).map((lane) => lane.ticks)).toEqual(
+      race.lanes.map((lane) => lane.trace.cost),
+    );
+  });
+
+  it("gives tied lanes the same place", () => {
+    const controller = new RaceController({
+      lanes: [200, 100, 100, 300].map((cost, i) => ({
+        id: `${i}`,
+        name: `${i}`,
+        cost,
+        playback: { seek: () => ({}) },
+      })),
+      duration: 300,
+      ticksPerSecond: SORT_TICKS_PER_SECOND,
+    });
+    controller.skipToEnd();
+    expect(controller.advance(0).map((lane) => lane.place)).toEqual([3, 1, 1, 4]);
+  });
+
+  it("clears places that a replay rewinds past", () => {
+    const controller = finishedController();
+    expect(controller.advance(0).every((lane) => lane.place !== undefined)).toBe(true);
+    controller.instantReplay();
+    expect(controller.advance(0).every((lane) => lane.place === undefined)).toBe(true);
   });
 });

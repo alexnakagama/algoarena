@@ -9,7 +9,14 @@ export interface Playback<F> {
   seek(tick: number): F;
 }
 
-export type LaneView<F> = F & { id: string; name: string };
+export type LaneView<F> = F & {
+  id: string;
+  name: string;
+  /** Ticks spent so far, which stops growing at the lane's cost. */
+  ticks: number;
+  /** Set once the lane has finished. Lanes with equal cost share a place. */
+  place: number | undefined;
+};
 
 export interface ControllerLane<F> {
   id: string;
@@ -102,11 +109,18 @@ export class RaceController<F extends object> {
     this.#clock.advance(elapsedMs);
     this.#furthest = Math.max(this.#furthest, this.#clock.position);
     if (this.#clock.position >= this.#winnerCost) this.#endReplay();
-    return this.#lanes.map(({ id, name, playback }) => ({
+    const { position } = this.#clock;
+    return this.#lanes.map(({ id, name, cost, playback }) => ({
       id,
       name,
-      ...playback.seek(this.#clock.position),
+      ticks: Math.floor(Math.min(position, cost)),
+      place: position >= cost ? this.#placeOf(cost) : undefined,
+      ...playback.seek(position),
     }));
+  }
+
+  #placeOf(cost: number): number {
+    return 1 + this.#lanes.filter((lane) => lane.cost < cost).length;
   }
 
   #endReplay(): void {

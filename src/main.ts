@@ -4,6 +4,7 @@ import { pathMode } from "./modes/path-mode";
 import { sortMode } from "./modes/sort-mode";
 import { REPLAY_RATE } from "./race/race-controller";
 import { formatRaceLink, parseRaceLink } from "./race/race-link";
+import { laneColor } from "./render/theme";
 import "./style.css";
 
 /** A longer gap than this, such as a hidden tab, pauses the race's clock instead of jumping it. */
@@ -18,7 +19,7 @@ function find<T extends Element>(selector: string): T {
 }
 
 const setup = find<HTMLFormElement>("#setup");
-const modeSelect = find<HTMLSelectElement>("#mode");
+const modeTabs = find<HTMLFieldSetElement>("#mode");
 const sortFields = find<HTMLFieldSetElement>("#sort-fields");
 const pathFields = find<HTMLFieldSetElement>("#path-fields");
 const pauseButton = find<HTMLButtonElement>("#pause");
@@ -50,7 +51,9 @@ function unlockAudio(): void {
 }
 
 function selectedMode(): Mode {
-  return modeSelect.value === "path" ? pathMode : sortMode;
+  return find<HTMLInputElement>('input[name="mode"]:checked').value === "path"
+    ? pathMode
+    : sortMode;
 }
 
 /** A disabled fieldset's fields are left out of `FormData` and of form validation. */
@@ -72,6 +75,7 @@ function loadRace(): void {
   raceQuery = formatRaceLink(mode === pathMode ? "path" : "sort", data);
   race.controller.setRate(Number(speed.value));
   canvas.setAttribute("aria-label", mode.label);
+  canvas.dataset.mode = mode === pathMode ? "path" : "sort";
   rankingList.replaceChildren();
 }
 
@@ -79,7 +83,7 @@ function loadRace(): void {
 function applyLink(): void {
   const link = parseRaceLink(location.search);
   if (!link) return;
-  modeSelect.value = link.mode;
+  find<HTMLInputElement>(`input[name="mode"][value="${link.mode}"]`).checked = true;
   for (const [name, value] of Object.entries(link.fields)) {
     const field = setup.elements.namedItem(name);
     if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
@@ -112,11 +116,33 @@ async function copyLink(): Promise<void> {
   }, COPY_FEEDBACK_MS);
 }
 
+function part(className: string, text: string): HTMLSpanElement {
+  const span = document.createElement("span");
+  span.className = className;
+  span.textContent = text;
+  return span;
+}
+
+/** A podium row per contestant. Its bar's length is its ticks against the slowest's. */
 function showRanking(): void {
-  const items = race.results.map(({ place, text }) => {
+  const slowest = Math.max(...race.results.map((result) => result.ticks), 1);
+  const items = race.results.map(({ place, lane, name, ticks, gap, detail }) => {
     const item = document.createElement("li");
     item.value = place;
-    item.textContent = text;
+    item.classList.toggle("winner", place === 1);
+    item.style.setProperty("--lane", laneColor(lane));
+    item.style.setProperty("--share", String(ticks / slowest));
+    // The spaces keep the parts apart when the row is read out or copied.
+    item.append(
+      part("place", String(place)),
+      " ",
+      part("name", name),
+      " ",
+      part("ticks", `${ticks.toLocaleString()} ticks`),
+      " ",
+      part("gap", place === 1 ? "Winner" : `+${gap.toLocaleString()}`),
+    );
+    if (detail) item.append(" ", part("detail", detail));
     return item;
   });
   rankingList.replaceChildren(...items);
@@ -178,7 +204,7 @@ setup.addEventListener("submit", (event) => {
   race.controller.play();
 });
 
-modeSelect.addEventListener("change", () => {
+modeTabs.addEventListener("change", () => {
   showModeFields();
   // An invalid seed or size keeps the old race until the form is submitted.
   if (setup.reportValidity()) {

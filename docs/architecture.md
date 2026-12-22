@@ -36,8 +36,10 @@ Slow motion changes the clock's rate. A replay seeks backwards and plays again.
 | `src/race/sort-playback.ts`                 | Rebuilds one lane's array at any tick                                                       |
 | `src/race/path-playback.ts`                 | Rebuilds one lane's search at any tick                                                      |
 | `src/race/race-controller.ts`               | Drives either mode's lanes from one clock, including instant replay                         |
+| `src/render/theme.ts`                       | Canvas colors, one per lane position, and the spacing both renderers share                  |
+| `src/render/lane-frame.ts`                  | Draws a lane's panel and header: name, place badge and ticks                                |
 | `src/render/sort-lanes.ts`                  | Draws the sorting lanes on a canvas                                                         |
-| `src/render/path-lanes.ts`                  | Draws the grid lanes on a canvas, 2×2                                                       |
+| `src/render/path-lanes.ts`                  | Draws the grid lanes on a canvas, two to a row, or one below 480px wide                     |
 | `src/audio/race-audio.ts`                   | Turns events into notes, one pan per lane. Pitch follows bar height or nearness to the goal |
 
 `RaceClock` never reads real time. The caller passes elapsed milliseconds to `advance()`, from `requestAnimationFrame` in `main.ts`, which caps a frame at 100 ms so a hidden tab doesn't jump the race.

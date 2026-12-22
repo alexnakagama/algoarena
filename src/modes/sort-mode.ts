@@ -2,7 +2,7 @@ import { sortPitches } from "../audio/race-audio";
 import type { InputShape } from "../race/input";
 import { createSortController, createSortRace } from "../race/sort-race";
 import { drawSortLanes } from "../render/sort-lanes";
-import type { Mode } from "./mode";
+import { type Mode, toResults } from "./mode";
 
 export const sortMode: Mode = {
   label: "Four sorting algorithms racing",
@@ -22,10 +22,7 @@ export const sortMode: Mode = {
           audio?.play(index, sortPitches(lane.newEvents, lane.values));
         });
       },
-      results: race.ranking.map(({ id, place }) => {
-        const lane = race.lanes.find((candidate) => candidate.id === id);
-        return { place, text: `${lane?.name}: ${lane?.trace.cost.toLocaleString()} ticks` };
-      }),
+      results: toResults(race.lanes, race.ranking),
     };
   },
 };

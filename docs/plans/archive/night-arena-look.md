@@ -1,3 +1,5 @@
+Status: done 2026-12-22
+
 # Night arena look
 
 **Goal:** Restyle the page as a dark arena: one color per lane everywhere, styled controls, mode tabs, live lane stats, a results podium and a phone layout.

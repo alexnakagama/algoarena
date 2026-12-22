@@ -28,13 +28,10 @@
       </header>
 
       <form id="setup">
-        <label>
-          Mode
-          <select id="mode">
-            <option value="sort">Sorting</option>
-            <option value="path">Pathfinding</option>
-          </select>
-        </label>
+        <fieldset id="mode" aria-label="Mode">
+          <label><input type="radio" name="mode" value="sort" checked /> Sorting</label>
+          <label><input type="radio" name="mode" value="path" /> Pathfinding</label>
+        </fieldset>
         <label>Seed <input name="seed" type="number" min="0" max="4294967295" step="1" value="1" required /></label>
         <fieldset id="sort-fields">
           <label>Bars <input name="size" type="number" min="16" max="128" step="1" value="64" required /></label>
@@ -65,8 +62,10 @@
             </select>
           </label>
         </fieldset>
-        <button type="submit">Race</button>
+        <button type="submit" class="primary">Race</button>
       </form>
+
+      <canvas id="track" role="img" aria-label="Four algorithms racing"></canvas>
 
       <div id="controls">
         <button type="button" id="pause">Play</button>
@@ -87,8 +86,6 @@
         <button type="button" id="copy-link">Copy link</button>
         <span id="status" role="status"></span>
       </div>
-
-      <canvas id="track" role="img" aria-label="Four algorithms racing"></canvas>
 
       <ol id="ranking" aria-live="polite"></ol>
     </main>

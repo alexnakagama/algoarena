@@ -4,7 +4,14 @@ import type { CanvasSize } from "../render/sort-lanes";
 
 export interface Result {
   place: number;
-  text: string;
+  /** Index of the lane in the race, which is also its position on the canvas. */
+  lane: number;
+  name: string;
+  ticks: number;
+  /** Ticks behind the winner. */
+  gap: number;
+  /** Extra information particular to the mode. */
+  detail?: string;
 }
 
 export interface LoadedRace {
@@ -25,4 +32,26 @@ export interface Mode {
   label: string;
   /** Records a new, paused race from the setup form's fields. */
   load(data: FormData): LoadedRace;
+}
+
+/** Turns a race's ranking, cheapest first, into its results. */
+export function toResults<L extends { id: string; name: string; trace: { cost: number } }>(
+  lanes: readonly L[],
+  ranking: readonly { id: string; place: number }[],
+  detail?: (lane: L) => string,
+): Result[] {
+  const winnerCost = Math.min(...lanes.map((lane) => lane.trace.cost));
+  return ranking.map(({ id, place }) => {
+    const index = lanes.findIndex((lane) => lane.id === id);
+    const lane = lanes[index];
+    if (!lane) throw new Error(`No lane for ${id}`);
+    return {
+      place,
+      lane: index,
+      name: lane.name,
+      ticks: lane.trace.cost,
+      gap: lane.trace.cost - winnerCost,
+      ...(detail && { detail: detail(lane) }),
+    };
+  });
 }

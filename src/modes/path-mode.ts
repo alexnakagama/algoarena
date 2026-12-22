@@ -2,7 +2,7 @@ import { pathPitches } from "../audio/race-audio";
 import type { GridInputOptions } from "../race/grid-input";
 import { createPathController, createPathRace } from "../race/path-race";
 import { drawPathLanes } from "../render/path-lanes";
-import type { Mode } from "./mode";
+import { type Mode, toResults } from "./mode";
 
 export const pathMode: Mode = {
   label: "Four pathfinding algorithms racing",
@@ -22,14 +22,9 @@ export const pathMode: Mode = {
           audio?.play(index, pathPitches(lane.newEvents, lane.grid));
         });
       },
-      results: race.ranking.map(({ id, place }) => {
-        const lane = race.lanes.find((candidate) => candidate.id === id);
-        const route = lane?.steps === undefined ? "no route" : `${lane.steps} steps`;
-        return {
-          place,
-          text: `${lane?.name}: ${lane?.trace.cost.toLocaleString()} ticks, ${route}`,
-        };
-      }),
+      results: toResults(race.lanes, race.ranking, ({ steps }) =>
+        steps === undefined ? "no route" : `${steps} steps`,
+      ),
     };
   },
 };
