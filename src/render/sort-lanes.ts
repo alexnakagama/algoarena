@@ -1,4 +1,5 @@
 import type { LaneView } from "../race/race-controller";
+import type { SortFrame } from "../race/sort-playback";
 
 export interface CanvasSize {
   /** CSS pixels. */
@@ -26,7 +27,7 @@ const PADDING = 6;
 export function drawSortLanes(
   ctx: CanvasRenderingContext2D,
   size: CanvasSize,
-  lanes: readonly LaneView[],
+  lanes: readonly LaneView<SortFrame>[],
 ): void {
   ctx.clearRect(0, 0, size.width, size.height);
   const ratio = ctx.getTransform().a || 1;
@@ -69,7 +70,7 @@ interface BarArea {
 
 function drawBars(
   ctx: CanvasRenderingContext2D,
-  { values, active, finished }: LaneView,
+  { values, active, finished }: LaneView<SortFrame>,
   { left, bottom, width, height, snap }: BarArea,
 ): void {
   const slot = width / values.length;

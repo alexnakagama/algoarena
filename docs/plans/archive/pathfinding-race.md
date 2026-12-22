@@ -1,3 +1,5 @@
+Status: done 2026-12-22
+
 # Pathfinding race
 
 **Goal:** race BFS, Dijkstra, A* and greedy best-first on the same seeded grid, with the existing sound, speed, replay and ranking, behind a Sorting / Pathfinding switch.
@@ -22,9 +24,11 @@
 - Pathfinding runs at 60 ticks per second, not 150, or a direct search would end in under half a second.
 
 ## Touches
+
 - New: `src/core/grid.ts`, `src/algorithms/pathfinding/`, `src/race/{grid-input,ranking,path-race,path-playback}.ts`, `src/render/path-lanes.ts`, `src/modes/`
 - Modify: `src/race/{race-controller,sort-race}.ts`, `src/render/sort-lanes.ts`, `src/main.ts`, `index.html`, `src/style.css`
 - Rename: `src/audio/sort-audio.ts` to `src/audio/race-audio.ts`
 
 ## Risks
+
 - Tasks 3 and 6 to 8 change working sorting code, and rendering and `main.ts` have no tests. Check sorting in the browser too.

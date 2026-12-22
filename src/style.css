@@ -35,6 +35,11 @@ form,
   margin-bottom: 0.75rem;
 }
 
+/* The fields lay out as if they were direct children of the form. */
+fieldset:not([hidden]) {
+  display: contents;
+}
+
 input,
 select,
 button {

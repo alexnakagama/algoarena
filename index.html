@@ -14,17 +14,43 @@
       </header>
 
       <form id="setup">
-        <label>Seed <input name="seed" type="number" min="0" max="4294967295" step="1" value="1" required /></label>
-        <label>Bars <input name="size" type="number" min="16" max="128" step="1" value="64" required /></label>
         <label>
-          Input
-          <select name="shape">
-            <option value="random">Random</option>
-            <option value="nearly-sorted">Nearly sorted</option>
-            <option value="reversed">Reversed</option>
-            <option value="few-unique">Few unique</option>
+          Mode
+          <select id="mode">
+            <option value="sort">Sorting</option>
+            <option value="path">Pathfinding</option>
           </select>
         </label>
+        <label>Seed <input name="seed" type="number" min="0" max="4294967295" step="1" value="1" required /></label>
+        <fieldset id="sort-fields">
+          <label>Bars <input name="size" type="number" min="16" max="128" step="1" value="64" required /></label>
+          <label>
+            Input
+            <select name="shape">
+              <option value="random">Random</option>
+              <option value="nearly-sorted">Nearly sorted</option>
+              <option value="reversed">Reversed</option>
+              <option value="few-unique">Few unique</option>
+            </select>
+          </label>
+        </fieldset>
+        <fieldset id="path-fields" hidden disabled>
+          <label>
+            Grid
+            <select name="gridSize">
+              <option value="small">21×11</option>
+              <option value="medium" selected>31×15</option>
+              <option value="large">41×21</option>
+            </select>
+          </label>
+          <label>
+            Layout
+            <select name="layout">
+              <option value="scatter">Scattered walls</option>
+              <option value="maze">Maze</option>
+            </select>
+          </label>
+        </fieldset>
         <button type="submit">Race</button>
       </form>
 
@@ -47,7 +73,7 @@
         <span id="status" role="status"></span>
       </div>
 
-      <canvas id="track" role="img" aria-label="Four sorting algorithms racing"></canvas>
+      <canvas id="track" role="img" aria-label="Four algorithms racing"></canvas>
 
       <ol id="ranking" aria-live="polite"></ol>
     </main>

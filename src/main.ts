@@ -1,8 +1,8 @@
-import { createSortAudio, type SortAudio } from "./audio/sort-audio";
-import type { InputShape } from "./race/input";
-import { RaceController, REPLAY_RATE } from "./race/race-controller";
-import { createSortRace, type SortRace } from "./race/sort-race";
-import { drawSortLanes } from "./render/sort-lanes";
+import { createRaceAudio, type RaceAudio } from "./audio/race-audio";
+import type { LoadedRace, Mode } from "./modes/mode";
+import { pathMode } from "./modes/path-mode";
+import { sortMode } from "./modes/sort-mode";
+import { REPLAY_RATE } from "./race/race-controller";
 import "./style.css";
 
 /** A longer gap than this, such as a hidden tab, pauses the race's clock instead of jumping it. */
@@ -15,6 +15,9 @@ function find<T extends Element>(selector: string): T {
 }
 
 const setup = find<HTMLFormElement>("#setup");
+const modeSelect = find<HTMLSelectElement>("#mode");
+const sortFields = find<HTMLFieldSetElement>("#sort-fields");
+const pathFields = find<HTMLFieldSetElement>("#path-fields");
 const pauseButton = find<HTMLButtonElement>("#pause");
 const speed = find<HTMLSelectElement>("#speed");
 const replayButton = find<HTMLButtonElement>("#replay");
@@ -27,38 +30,48 @@ const rankingList = find<HTMLOListElement>("#ranking");
 const context = canvas.getContext("2d");
 if (!context) throw new Error("Canvas 2D is not available");
 
-let race: SortRace;
-let controller: RaceController;
-let audio: SortAudio | undefined;
+let race: LoadedRace;
+let audio: RaceAudio | undefined;
 let muted = false;
 
 /** Sound may only start from a click or key press, so every control calls this. */
 function unlockAudio(): void {
   if (!audio) {
-    audio = createSortAudio();
+    audio = createRaceAudio();
     audio.setMuted(muted);
   }
   audio.resume();
 }
 
+function selectedMode(): Mode {
+  return modeSelect.value === "path" ? pathMode : sortMode;
+}
+
+/** A disabled fieldset's fields are left out of `FormData` and of form validation. */
+function showModeFields(): void {
+  const path = selectedMode() === pathMode;
+  for (const [fields, shown] of [
+    [sortFields, !path],
+    [pathFields, path],
+  ] as const) {
+    fields.hidden = !shown;
+    fields.disabled = !shown;
+  }
+}
+
 function loadRace(): void {
-  const data = new FormData(setup);
-  race = createSortRace({
-    seed: Number(data.get("seed")),
-    size: Number(data.get("size")),
-    shape: data.get("shape") as InputShape,
-  });
-  controller = new RaceController(race);
-  controller.setRate(Number(speed.value));
+  const mode = selectedMode();
+  race = mode.load(new FormData(setup));
+  race.controller.setRate(Number(speed.value));
+  canvas.setAttribute("aria-label", mode.label);
   rankingList.replaceChildren();
 }
 
 function showRanking(): void {
-  const items = race.ranking.map(({ id, place }) => {
-    const lane = race.lanes.find((candidate) => candidate.id === id);
+  const items = race.results.map(({ place, text }) => {
     const item = document.createElement("li");
     item.value = place;
-    item.textContent = `${lane?.name}: ${lane?.trace.cost.toLocaleString()} ticks`;
+    item.textContent = text;
     return item;
   });
   rankingList.replaceChildren(...items);
@@ -88,12 +101,10 @@ let previousTime: number | undefined;
 function frame(time: number): void {
   const elapsed = previousTime === undefined ? 0 : time - previousTime;
   previousTime = time;
-  const lanes = controller.advance(Math.min(Math.max(elapsed, 0), MAX_FRAME_MS));
+  const step = Math.min(Math.max(elapsed, 0), MAX_FRAME_MS);
 
-  if (context) drawSortLanes(context, fitCanvas(), lanes);
-  lanes.forEach((lane, index) => {
-    audio?.play(index, lane.newEvents, lane.values);
-  });
+  const { controller } = race;
+  if (context) race.frame(step, context, fitCanvas(), audio);
 
   setText(pauseButton, controller.playing ? "Pause" : "Play");
   pauseButton.disabled = controller.finished;
@@ -109,6 +120,7 @@ function frame(time: number): void {
 
 function togglePause(): void {
   unlockAudio();
+  const { controller } = race;
   if (controller.playing) controller.pause();
   else controller.play();
 }
@@ -117,19 +129,25 @@ setup.addEventListener("submit", (event) => {
   event.preventDefault();
   unlockAudio();
   loadRace();
-  controller.play();
+  race.controller.play();
+});
+
+modeSelect.addEventListener("change", () => {
+  showModeFields();
+  // An invalid seed or size keeps the old race until the form is submitted.
+  if (setup.reportValidity()) loadRace();
 });
 
 pauseButton.addEventListener("click", togglePause);
 
-speed.addEventListener("change", () => controller.setRate(Number(speed.value)));
+speed.addEventListener("change", () => race.controller.setRate(Number(speed.value)));
 
 replayButton.addEventListener("click", () => {
   unlockAudio();
-  controller.instantReplay();
+  race.controller.instantReplay();
 });
 
-skipButton.addEventListener("click", () => controller.skipToEnd());
+skipButton.addEventListener("click", () => race.controller.skipToEnd());
 
 muteButton.addEventListener("click", () => {
   muted = !muted;
@@ -154,5 +172,7 @@ window.addEventListener("keyup", (event) => {
   if (isPauseKey(event)) event.preventDefault();
 });
 
+// The browser may restore the selected mode on reload.
+showModeFields();
 loadRace();
 requestAnimationFrame(frame);

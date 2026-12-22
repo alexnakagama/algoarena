@@ -16,25 +16,29 @@ Slow motion changes the clock's rate. A replay seeks backwards and plays again.
 
 ## What exists
 
-| File                              | Role                                                             |
-| --------------------------------- | ---------------------------------------------------------------- |
-| `src/main.ts`                     | Entry point. Wires the controls and runs the frame loop          |
-| `src/core/events.ts`              | Event types, the `Algorithm` type and `EVENT_COST`               |
-| `src/core/rng.ts`                 | `createRng(seed)`                                                |
-| `src/core/clock.ts`               | `RaceClock`: play, pause, rate, seek, replay                     |
-| `src/core/trace.ts`               | Records a generator, totals its cost and maps ticks to events    |
-| `src/algorithms/sorting/sorts.ts` | Quick, merge, heap and bubble sort, listed in `SORTS`            |
-| `src/race/input.ts`               | Seeded input in four shapes                                      |
-| `src/race/sort-race.ts`           | Records every lane and ranks them by cost                        |
-| `src/race/sort-playback.ts`       | Rebuilds one lane's array at any tick                            |
-| `src/race/race-controller.ts`     | Drives the lanes from one clock, including instant replay        |
-| `src/render/sort-lanes.ts`        | Draws the lanes on a canvas                                      |
-| `src/audio/sort-audio.ts`         | Turns events into notes: pitch from bar height, one pan per lane |
+| File                                        | Role                                                                                        |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `src/main.ts`                               | Entry point. Wires the controls, switches modes and runs the frame loop                     |
+| `src/modes/`                                | `Mode` and `LoadedRace`, with one implementation each for sorting and pathfinding           |
+| `src/core/events.ts`                        | Event types, the `Algorithm` type and `EVENT_COST`                                          |
+| `src/core/rng.ts`                           | `createRng(seed)`                                                                           |
+| `src/core/clock.ts`                         | `RaceClock`: play, pause, rate, seek, replay                                                |
+| `src/core/trace.ts`                         | Records a generator, totals its cost and maps ticks to events                               |
+| `src/core/grid.ts`                          | The `Grid` type, `neighbours` and `manhattan`                                               |
+| `src/algorithms/sorting/sorts.ts`           | Quick, merge, heap and bubble sort, listed in `SORTS`                                       |
+| `src/algorithms/pathfinding/pathfinders.ts` | BFS, Dijkstra, A\* and greedy best-first, listed in `PATHFINDERS`                           |
+| `src/race/input.ts`                         | Seeded input in four shapes                                                                 |
+| `src/race/grid-input.ts`                    | Seeded solvable grids: scattered walls or a maze, in three sizes                            |
+| `src/race/sort-race.ts`                     | Records every sorting lane and creates its controller                                       |
+| `src/race/path-race.ts`                     | Records every pathfinding lane and creates its controller                                   |
+| `src/race/ranking.ts`                       | Ranks lanes by cost                                                                         |
+| `src/race/sort-playback.ts`                 | Rebuilds one lane's array at any tick                                                       |
+| `src/race/path-playback.ts`                 | Rebuilds one lane's search at any tick                                                      |
+| `src/race/race-controller.ts`               | Drives either mode's lanes from one clock, including instant replay                         |
+| `src/render/sort-lanes.ts`                  | Draws the sorting lanes on a canvas                                                         |
+| `src/render/path-lanes.ts`                  | Draws the grid lanes on a canvas, 2×2                                                       |
+| `src/audio/race-audio.ts`                   | Turns events into notes, one pan per lane. Pitch follows bar height or nearness to the goal |
 
 `RaceClock` never reads real time. The caller passes elapsed milliseconds to `advance()`, from `requestAnimationFrame` in `main.ts`, which caps a frame at 100 ms so a hidden tab doesn't jump the race.
 
 Seeking backwards resets a lane to the input and reapplies its events. A race is only a few thousand events, so there are no snapshots.
-
-## Planned, not built
-
-- `src/algorithms/pathfinding/`: BFS, Dijkstra, A*, greedy best-first

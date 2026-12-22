@@ -1,36 +1,44 @@
-import type { SortId } from "../algorithms/sorting/sorts";
 import { RaceClock } from "../core/clock";
-import { type SortFrame, SortPlayback } from "./sort-playback";
-import type { SortRace } from "./sort-race";
 
-export const TICKS_PER_SECOND = 150;
 /** An instant replay starts this many ticks before the winner finishes. */
 export const REPLAY_LEAD_TICKS = 60;
 export const REPLAY_RATE = 0.2;
 
-export interface LaneView extends SortFrame {
-  id: SortId;
+/** Rebuilds one lane's state at any tick. */
+export interface Playback<F> {
+  seek(tick: number): F;
+}
+
+export type LaneView<F> = F & { id: string; name: string };
+
+export interface ControllerLane<F> {
+  id: string;
   name: string;
+  /** Total cost in ticks. */
+  cost: number;
+  playback: Playback<F>;
+}
+
+export interface RaceControllerOptions<F> {
+  lanes: readonly ControllerLane<F>[];
+  duration: number;
+  ticksPerSecond: number;
 }
 
 /** Drives every lane of one race from a shared clock. */
-export class RaceController {
+export class RaceController<F extends object> {
   readonly #clock: RaceClock;
-  readonly #lanes: { id: SortId; name: string; playback: SortPlayback }[];
+  readonly #lanes: readonly ControllerLane<F>[];
   readonly #winnerCost: number;
   /** The speed to restore when a replay ends. Set only while one is running. */
   #rateBeforeReplay: number | undefined;
   /** The furthest tick shown, so a replay can't reveal a finish nobody has seen. */
   #furthest = 0;
 
-  constructor(race: SortRace) {
-    this.#clock = new RaceClock({ duration: race.duration, ticksPerSecond: TICKS_PER_SECOND });
-    this.#lanes = race.lanes.map(({ id, name, trace }) => ({
-      id,
-      name,
-      playback: new SortPlayback(race.input, trace),
-    }));
-    this.#winnerCost = Math.min(...race.lanes.map((lane) => lane.trace.cost));
+  constructor({ lanes, duration, ticksPerSecond }: RaceControllerOptions<F>) {
+    this.#clock = new RaceClock({ duration, ticksPerSecond });
+    this.#lanes = lanes;
+    this.#winnerCost = Math.min(...lanes.map((lane) => lane.cost));
   }
 
   get position(): number {
@@ -90,7 +98,7 @@ export class RaceController {
   }
 
   /** Moves the race on by `elapsedMs` and returns what to draw and play. */
-  advance(elapsedMs: number): LaneView[] {
+  advance(elapsedMs: number): LaneView<F>[] {
     this.#clock.advance(elapsedMs);
     this.#furthest = Math.max(this.#furthest, this.#clock.position);
     if (this.#clock.position >= this.#winnerCost) this.#endReplay();

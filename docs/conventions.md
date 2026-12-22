@@ -14,7 +14,8 @@
 2. Yield one event for each operation actually performed. Skipping one is cheating, because events decide the winner.
 3. Add no events for show. Visual flourishes belong in the renderer.
 4. A new event type needs an entry in `EVENT_COST`.
-5. Add a sort's id to `SortId` and its entry to `SORTS`. Lanes and ranking follow from that list, but `PANS` in `src/audio/sort-audio.ts` needs one position per lane, or the new lane is silent.
+5. Add a sort's id to `SortId` and its entry to `SORTS`. Lanes and ranking follow from that list, but `PANS` in `src/audio/race-audio.ts` needs one position per lane, or the new lane is silent.
+6. Add a pathfinder's id to `PathfinderId` and its entry to `PATHFINDERS`, in `src/algorithms/pathfinding/pathfinders.ts`. It needs a position in `PANS` too.
 
 ## Tests
 

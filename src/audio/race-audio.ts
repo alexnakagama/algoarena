@@ -1,10 +1,27 @@
-import type { SortEvent } from "../core/events";
+import type { PathEvent, SortEvent } from "../core/events";
+import { type Grid, manhattan } from "../core/grid";
 
-export interface SortAudio {
+export interface RaceAudio {
   resume(): void;
-  /** Plays one lane's events from this frame. `values` is that lane's array. */
-  play(laneIndex: number, events: readonly SortEvent[], values: readonly number[]): void;
+  /** Plays one lane's notes from this frame, given as pitches from 0 (low) to 1 (high). */
+  play(laneIndex: number, pitches: readonly number[]): void;
   setMuted(muted: boolean): void;
+}
+
+/** One pitch per event, higher for a larger value. `values` is the lane's array. */
+export function sortPitches(events: readonly SortEvent[], values: readonly number[]): number[] {
+  // Values run from 1 to the length of the array.
+  return events.map((event) => {
+    const value = event.type === "write" ? event.value : (values[event.a] ?? 0);
+    return value / values.length;
+  });
+}
+
+/** One pitch per event, higher when its cell is nearer the goal. */
+export function pathPitches(events: readonly PathEvent[], grid: Grid): number[] {
+  // The longest distance between two cells of this grid.
+  const farthest = grid.width + grid.height - 2;
+  return events.map((event) => 1 - manhattan(grid, event.cell, grid.goal) / farthest);
 }
 
 /** Per lane per frame. Full speed yields a few events a frame, and a slow frame many more. */
@@ -16,7 +33,7 @@ const HIGH_HZ = 1400;
 const PANS = [-0.75, -0.25, 0.25, 0.75];
 
 /** Call from a click or key press, because browsers block sound until then. */
-export function createSortAudio(): SortAudio {
+export function createRaceAudio(): RaceAudio {
   const context = new AudioContext();
   const master = context.createGain();
   master.gain.value = 0.5;
@@ -28,11 +45,11 @@ export function createSortAudio(): SortAudio {
   });
   let muted = false;
 
-  function note(output: AudioNode, value: number, size: number): void {
+  function note(output: AudioNode, pitch: number): void {
     const start = context.currentTime;
     const end = start + NOTE_SECONDS;
-    // Exponential, so equal steps in height sound like equal steps in pitch.
-    const frequency = LOW_HZ * (HIGH_HZ / LOW_HZ) ** (value / size);
+    // Exponential, so equal steps in value sound like equal steps in pitch.
+    const frequency = LOW_HZ * (HIGH_HZ / LOW_HZ) ** pitch;
     const oscillator = new OscillatorNode(context, { type: "triangle", frequency });
     const envelope = new GainNode(context, { gain: 0 });
     // Ramps at both ends avoid clicks.
@@ -48,17 +65,15 @@ export function createSortAudio(): SortAudio {
     resume() {
       void context.resume();
     },
-    play(laneIndex, events, values) {
+    play(laneIndex, pitches) {
       const output = lanes[laneIndex];
       // A suspended context would queue the notes and play them all at once later.
       if (muted || !output || context.state !== "running") return;
       // Spread the notes across the frame's events, so a burst isn't just its start.
-      const step = Math.max(1, Math.ceil(events.length / MAX_NOTES));
-      for (let i = 0; i < events.length; i += step) {
-        const event = events[i];
-        if (!event) continue;
-        const value = event.type === "write" ? event.value : values[event.a];
-        if (value !== undefined) note(output, value, values.length);
+      const step = Math.max(1, Math.ceil(pitches.length / MAX_NOTES));
+      for (let i = 0; i < pitches.length; i += step) {
+        const pitch = pitches[i];
+        if (pitch !== undefined) note(output, pitch);
       }
     },
     setMuted(value) {

@@ -2,7 +2,7 @@
 
 Algorithms enter, one wins. A browser app that races sorting and pathfinding algorithms head to head on the same input, with sound, slow motion and instant replays.
 
-**Status:** the sorting race works: four sorts, canvas lanes, sound, speed control and instant replay. Pathfinding is not built.
+**Status:** both races work: four sorts, and four pathfinders on a seeded grid, with canvas lanes, sound, speed control and instant replay.
 
 ## Stack
 

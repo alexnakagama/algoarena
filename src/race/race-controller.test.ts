@@ -1,32 +1,27 @@
 import { describe, expect, it } from "vitest";
-import {
-  RaceController,
-  REPLAY_LEAD_TICKS,
-  REPLAY_RATE,
-  TICKS_PER_SECOND,
-} from "./race-controller";
-import { createSortRace } from "./sort-race";
+import { REPLAY_LEAD_TICKS, REPLAY_RATE } from "./race-controller";
+import { createSortController, createSortRace, SORT_TICKS_PER_SECOND } from "./sort-race";
 
 const race = createSortRace({ seed: 3, size: 64, shape: "random" });
 const winnerCost = Math.min(...race.lanes.map((lane) => lane.trace.cost));
-const msFor = (ticks: number, rate = 1) => (ticks / TICKS_PER_SECOND / rate) * 1000;
+const msFor = (ticks: number, rate = 1) => (ticks / SORT_TICKS_PER_SECOND / rate) * 1000;
 
 const finishedController = () => {
-  const controller = new RaceController(race);
+  const controller = createSortController(race);
   controller.skipToEnd();
   return controller;
 };
 
 describe("RaceController", () => {
   it("plays, pauses and advances every lane", () => {
-    const controller = new RaceController(race);
+    const controller = createSortController(race);
     expect(controller.advance(1000).every((lane) => lane.newEvents.length === 0)).toBe(true);
     controller.play();
     expect(controller.advance(1000).every((lane) => lane.newEvents.length > 0)).toBe(true);
-    expect(controller.position).toBe(TICKS_PER_SECOND);
+    expect(controller.position).toBe(SORT_TICKS_PER_SECOND);
     controller.pause();
     controller.advance(1000);
-    expect(controller.position).toBe(TICKS_PER_SECOND);
+    expect(controller.position).toBe(SORT_TICKS_PER_SECOND);
   });
 
   it("restarts from the beginning and plays", () => {
@@ -77,7 +72,7 @@ describe("RaceController", () => {
   });
 
   it("doesn't replay a finish that hasn't been shown", () => {
-    const controller = new RaceController(race);
+    const controller = createSortController(race);
     controller.instantReplay();
     expect(controller.position).toBe(0);
     expect(controller.canReplay).toBe(false);
