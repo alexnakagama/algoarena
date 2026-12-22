@@ -2,6 +2,7 @@ import { SORTS, type SortId } from "../algorithms/sorting/sorts";
 import type { SortEvent } from "../core/events";
 import { recordTrace, type Trace } from "../core/trace";
 import { createSortInput, type SortInputOptions } from "./input";
+import { DEFAULT_LINEUP, pickLineup } from "./lineup";
 import { RaceController } from "./race-controller";
 import { type Placing, rankByCost } from "./ranking";
 import { type SortFrame, SortPlayback } from "./sort-playback";
@@ -23,9 +24,12 @@ export interface SortRace {
   ranking: Placing<SortId>[];
 }
 
-export function createSortRace(options: SortInputOptions): SortRace {
+export function createSortRace(
+  options: SortInputOptions,
+  ids: readonly SortId[] = DEFAULT_LINEUP.sort,
+): SortRace {
   const input = createSortInput(options);
-  const lanes = SORTS.map(({ id, name, run }) => ({
+  const lanes = pickLineup(SORTS, ids).map(({ id, name, run }) => ({
     id,
     name,
     trace: recordTrace(run([...input])),

@@ -7,7 +7,7 @@ seed → input → algorithm (generator) → recorded trace ┐
 ```
 
 1. A seed produces one input: an array or a grid.
-2. Each algorithm gets its own copy and yields an event per operation.
+2. Each chosen algorithm, 2 to 4 of the mode's, gets its own copy and yields an event per operation.
 3. The whole run is recorded as a trace before playback starts.
 4. One clock, measured in ticks, drives every lane.
 5. Renderer and audio show the events up to the clock's position.
@@ -18,7 +18,7 @@ Slow motion changes the clock's rate. A replay seeks backwards and plays again.
 
 | File                                        | Role                                                                                        |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| `src/main.ts`                               | Entry point. Wires the controls, switches modes and runs the frame loop                     |
+| `src/main.ts`                               | Entry point. Wires the controls, builds the algorithm chips and runs the frame loop         |
 | `src/modes/`                                | `Mode` and `LoadedRace`, with one implementation each for sorting and pathfinding           |
 | `src/core/events.ts`                        | Event types, the `Algorithm` type and `EVENT_COST`                                          |
 | `src/core/rng.ts`                           | `createRng(seed)`                                                                           |
@@ -29,8 +29,9 @@ Slow motion changes the clock's rate. A replay seeks backwards and plays again.
 | `src/algorithms/pathfinding/pathfinders.ts` | BFS, Dijkstra, A\* and greedy best-first, listed in `PATHFINDERS`                           |
 | `src/race/input.ts`                         | Seeded input in four shapes                                                                 |
 | `src/race/grid-input.ts`                    | Seeded solvable grids: scattered walls or a maze, in three sizes                            |
-| `src/race/sort-race.ts`                     | Records every sorting lane and creates its controller                                       |
-| `src/race/path-race.ts`                     | Records every pathfinding lane and creates its controller                                   |
+| `src/race/lineup.ts`                        | Which algorithms may race together, and the default lineup                                  |
+| `src/race/sort-race.ts`                     | Records the chosen sorting lanes and creates their controller                               |
+| `src/race/path-race.ts`                     | Records the chosen pathfinding lanes and creates their controller                           |
 | `src/race/race-link.ts`                     | Turns a race's settings into a URL query and back                                           |
 | `src/race/ranking.ts`                       | Ranks lanes by cost                                                                         |
 | `src/race/sort-playback.ts`                 | Rebuilds one lane's array at any tick                                                       |

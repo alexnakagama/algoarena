@@ -1,7 +1,10 @@
+import { PATHFINDERS } from "./algorithms/pathfinding/pathfinders";
+import { SORTS } from "./algorithms/sorting/sorts";
 import { createRaceAudio, type RaceAudio } from "./audio/race-audio";
 import type { LoadedRace, Mode } from "./modes/mode";
 import { pathMode } from "./modes/path-mode";
 import { sortMode } from "./modes/sort-mode";
+import { DEFAULT_LINEUP, isLineup, MAX_LANES, MIN_LANES } from "./race/lineup";
 import { REPLAY_RATE } from "./race/race-controller";
 import { formatRaceLink, parseRaceLink } from "./race/race-link";
 import { laneColor } from "./render/theme";
@@ -68,14 +71,52 @@ function showModeFields(): void {
   }
 }
 
+/** One checkbox per algorithm in the roster, the default lineup checked. */
+function addChips(
+  fields: HTMLFieldSetElement,
+  roster: readonly { id: string; name: string }[],
+  checked: readonly string[],
+): void {
+  const chips = roster.map(({ id, name }) => {
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.name = "algos";
+    input.value = id;
+    input.checked = checked.includes(id);
+    const label = document.createElement("label");
+    label.append(input, ` ${name}`);
+    return label;
+  });
+  fields.querySelector(".lineup")?.replaceChildren(...chips);
+}
+
+function chips(fields: HTMLFieldSetElement): HTMLInputElement[] {
+  return [...fields.querySelectorAll<HTMLInputElement>('input[name="algos"]')];
+}
+
+/** Blocks submitting a lineup that is too small or too big, with a message on its first chip. */
+function checkLineups(): void {
+  for (const [fields, roster] of [
+    [sortFields, SORTS],
+    [pathFields, PATHFINDERS],
+  ] as const) {
+    const inputs = chips(fields);
+    const ids = inputs.filter((input) => input.checked).map((input) => input.value);
+    inputs[0]?.setCustomValidity(
+      isLineup(roster, ids) ? "" : `Pick ${MIN_LANES} to ${MAX_LANES} algorithms`,
+    );
+  }
+}
+
 function loadRace(): void {
   const mode = selectedMode();
   const data = new FormData(setup);
   race = mode.load(data);
   raceQuery = formatRaceLink(mode === pathMode ? "path" : "sort", data);
   race.controller.setRate(Number(speed.value));
-  canvas.setAttribute("aria-label", mode.label);
+  canvas.setAttribute("aria-label", race.label);
   canvas.dataset.mode = mode === pathMode ? "path" : "sort";
+  canvas.style.setProperty("--lanes", String(race.results.length));
   rankingList.replaceChildren();
 }
 
@@ -89,6 +130,9 @@ function applyLink(): void {
     if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) {
       field.value = value;
     }
+  }
+  for (const input of chips(link.mode === "path" ? pathFields : sortFields)) {
+    input.checked = link.algos.includes(input.value);
   }
 }
 
@@ -204,6 +248,8 @@ setup.addEventListener("submit", (event) => {
   race.controller.play();
 });
 
+setup.addEventListener("change", checkLineups);
+
 modeTabs.addEventListener("change", () => {
   showModeFields();
   // An invalid seed or size keeps the old race until the form is submitted.
@@ -250,7 +296,10 @@ window.addEventListener("keyup", (event) => {
 });
 
 // The browser may restore the selected mode on reload.
+addChips(sortFields, SORTS, DEFAULT_LINEUP.sort);
+addChips(pathFields, PATHFINDERS, DEFAULT_LINEUP.path);
 applyLink();
+checkLineups();
 showModeFields();
 loadRace();
 requestAnimationFrame(frame);

@@ -41,6 +41,13 @@ describe("createSortRace", () => {
     expect(duration).toBe(costs.at(-1));
   });
 
+  it("runs only the chosen sorts, each as in the full race", () => {
+    const full = createSortRace(options);
+    const { lanes, ranking } = createSortRace(options, ["heap", "quick"]);
+    expect(lanes).toEqual(full.lanes.filter(({ id }) => id === "quick" || id === "heap"));
+    expect(ranking).toHaveLength(2);
+  });
+
   it("shares a place between equal costs", () => {
     for (let seed = 0; seed < 200; seed++) {
       const { lanes, ranking } = createSortRace({ ...options, seed, size: 16 });

@@ -3,6 +3,7 @@ import type { PathEvent } from "../core/events";
 import type { Grid } from "../core/grid";
 import { recordTrace, type Trace } from "../core/trace";
 import { createGridInput, type GridInputOptions } from "./grid-input";
+import { DEFAULT_LINEUP, pickLineup } from "./lineup";
 import { type PathFrame, PathPlayback } from "./path-playback";
 import { RaceController } from "./race-controller";
 import { type Placing, rankByCost } from "./ranking";
@@ -30,9 +31,12 @@ export interface PathRace {
 
 const copy = (grid: Grid): Grid => ({ ...grid, walls: [...grid.walls] });
 
-export function createPathRace(options: GridInputOptions): PathRace {
+export function createPathRace(
+  options: GridInputOptions,
+  ids: readonly PathfinderId[] = DEFAULT_LINEUP.path,
+): PathRace {
   const grid = createGridInput(options);
-  const lanes = PATHFINDERS.map(({ id, name, run }) => {
+  const lanes = pickLineup(PATHFINDERS, ids).map(({ id, name, run }) => {
     const own = copy(grid);
     const trace = recordTrace(run(own));
     const cells = trace.events.filter((event) => event.type === "path").length;

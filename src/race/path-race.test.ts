@@ -17,6 +17,13 @@ describe("createPathRace", () => {
     expect(new Set(race.lanes.map((lane) => lane.grid.walls)).size).toBe(race.lanes.length);
   });
 
+  it("runs only the chosen pathfinders, each as in the full race", () => {
+    const options = { seed: 3, size: "medium", layout: "scatter" } as const;
+    const { lanes, ranking } = createPathRace(options, ["astar", "bfs"]);
+    expect(lanes).toEqual(race.lanes.filter(({ id }) => id === "bfs" || id === "astar"));
+    expect(ranking).toHaveLength(2);
+  });
+
   it("places BFS and Dijkstra together", () => {
     const place = (id: string) => race.ranking.find((placing) => placing.id === id)?.place;
     expect(place("bfs")).toBe(place("dijkstra"));

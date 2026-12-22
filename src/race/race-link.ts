@@ -1,5 +1,8 @@
+import { PATHFINDERS } from "../algorithms/pathfinding/pathfinders";
+import { SORTS } from "../algorithms/sorting/sorts";
 import type { GridLayout, GridSize } from "./grid-input";
 import { type InputShape, MAX_SIZE, MIN_SIZE } from "./input";
+import { DEFAULT_LINEUP, isLineup } from "./lineup";
 
 export type RaceMode = "sort" | "path";
 
@@ -7,6 +10,8 @@ export interface RaceLink {
   mode: RaceMode;
   /** Keyed by form field name, without `mode`. */
   fields: Record<string, string>;
+  /** Ids of the algorithms that race. */
+  algos: string[];
 }
 
 const MAX_SEED = 4294967295;
@@ -47,6 +52,8 @@ const FIELDS: Record<RaceMode, Record<string, { check: Check; numeric?: boolean 
   },
 };
 
+const ROSTERS: Record<RaceMode, readonly { id: string }[]> = { sort: SORTS, path: PATHFINDERS };
+
 function isMode(value: string | null): value is RaceMode {
   return value !== null && Object.hasOwn(FIELDS, value);
 }
@@ -59,10 +66,15 @@ export function formatRaceLink(mode: RaceMode, data: FormData): string {
     // A number input accepts forms such as `1e3`, which a link doesn't.
     query.set(name, numeric ? String(Number(value)) : value);
   }
+  // Joined with `.` because `URLSearchParams` leaves it unescaped.
+  query.set("algos", data.getAll("algos").join("."));
   return query.toString();
 }
 
-/** All or nothing: any missing or invalid setting rejects the whole link. */
+/**
+ * All or nothing: any missing or invalid setting rejects the whole link. Only `algos` may be
+ * missing, as in links made before it existed.
+ */
 export function parseRaceLink(query: string): RaceLink | undefined {
   const params = new URLSearchParams(query);
   const mode = params.get("mode");
@@ -74,5 +86,7 @@ export function parseRaceLink(query: string): RaceLink | undefined {
     if (value === null || !check(value)) return undefined;
     fields[name] = value;
   }
-  return { mode, fields };
+  const algos = params.get("algos")?.split(".") ?? [...DEFAULT_LINEUP[mode]];
+  if (!isLineup(ROSTERS[mode], algos)) return undefined;
+  return { mode, fields, algos };
 }

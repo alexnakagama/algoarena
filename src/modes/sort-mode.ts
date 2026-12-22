@@ -1,20 +1,24 @@
+import type { SortId } from "../algorithms/sorting/sorts";
 import { sortPitches } from "../audio/race-audio";
 import type { InputShape } from "../race/input";
 import { createSortController, createSortRace } from "../race/sort-race";
 import { drawSortLanes } from "../render/sort-lanes";
-import { type Mode, toResults } from "./mode";
+import { type Mode, raceLabel, toResults } from "./mode";
 
 export const sortMode: Mode = {
-  label: "Four sorting algorithms racing",
   load(data) {
-    const race = createSortRace({
-      seed: Number(data.get("seed")),
-      size: Number(data.get("size")),
-      shape: data.get("shape") as InputShape,
-    });
+    const race = createSortRace(
+      {
+        seed: Number(data.get("seed")),
+        size: Number(data.get("size")),
+        shape: data.get("shape") as InputShape,
+      },
+      data.getAll("algos") as SortId[],
+    );
     const controller = createSortController(race);
     return {
       controller,
+      label: raceLabel(race.lanes),
       frame(elapsedMs, ctx, size, audio) {
         const lanes = controller.advance(elapsedMs);
         drawSortLanes(ctx, size, lanes);

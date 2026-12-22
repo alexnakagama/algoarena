@@ -7,6 +7,8 @@ Algorithms enter, one wins. A browser app that races sorting and pathfinding alg
 - **Sorting:** quick, merge, heap and bubble sort, on random, nearly sorted, reversed or few-unique input.
 - **Pathfinding:** BFS, Dijkstra, A\* and greedy best-first, on scattered walls or a maze.
 
+Pick which two to four of them race.
+
 The winner is decided by operation cost, never by elapsed time. A race is fully determined by its settings, so **Copy link** shares the same race with someone else.
 
 Press **Race** to start and **Space** to pause or resume.

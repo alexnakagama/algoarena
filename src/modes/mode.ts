@@ -23,15 +23,19 @@ export interface LoadedRace {
     size: CanvasSize,
     audio?: RaceAudio,
   ): void;
+  /** Names the contestants, to describe the canvas. */
+  label: string;
   /** Cheapest first. */
   results: Result[];
 }
 
 export interface Mode {
-  /** Describes the canvas. */
-  label: string;
   /** Records a new, paused race from the setup form's fields. */
   load(data: FormData): LoadedRace;
+}
+
+export function raceLabel(lanes: readonly { name: string }[]): string {
+  return `${lanes.map((lane) => lane.name).join(", ")} racing`;
 }
 
 /** Turns a race's ranking, cheapest first, into its results. */
