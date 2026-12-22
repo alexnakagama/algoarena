@@ -18,7 +18,7 @@ export type Algorithm<Input, Event extends RaceEvent> = (input: Input) => Genera
  */
 export const EVENT_COST: Readonly<Record<RaceEvent["type"], number>> = {
   compare: 1,
-  swap: 1,
+  swap: 2,
   write: 1,
   visit: 1,
   path: 0,

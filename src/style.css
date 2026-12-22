@@ -1,0 +1,62 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  background: #0e1016;
+  color: #e8eaf0;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1rem;
+}
+
+h1 {
+  margin: 0;
+}
+
+form,
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.75rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.25rem 0.6rem;
+}
+
+input[name="seed"] {
+  width: 8rem;
+}
+
+input[name="size"] {
+  width: 4rem;
+}
+
+button[aria-pressed="true"] {
+  background: #f5c542;
+  color: #0e1016;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: clamp(24rem, 65vh, 40rem);
+}

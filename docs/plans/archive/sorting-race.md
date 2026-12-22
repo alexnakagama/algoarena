@@ -1,3 +1,5 @@
+Status: done 2026-12-22
+
 # Sorting race
 
 **Goal:** quick, merge, heap and bubble sort race in four lanes on the same seeded input, with sound, slow motion and instant replay.
@@ -13,15 +15,17 @@
 ## Assumptions
 
 - 64 bars by default, adjustable from 16 to 128. Input shapes: random, nearly sorted, reversed, few unique values.
-- 150 ticks per second. Bubble sort needs about 3,000 ticks, so a full race lasts about 20 seconds. A "skip to results" button covers the wait.
-- ⚠ A swap still costs 1 tick, the same as a write. Task 2 prints the four totals so we can judge fairness before building the UI.
+- 150 ticks per second. Bubble sort needs about 4,000 ticks, so a full race lasts about 26 seconds. A "skip to results" button covers the wait.
+- A swap costs 2 ticks and a write 1 (decision 0002, settled after task 2).
 - Quicksort uses a middle pivot, so sorted and reversed inputs don't wreck it.
 - The seed is shown and editable, so any race can be repeated. Sharing by URL is out of scope, as is pathfinding.
 
 ## Touches
+
 - `src/core/trace.ts`, `src/algorithms/sorting/`, `src/race/`, `src/render/`, `src/audio/`, `src/style.css` (new)
 - `src/main.ts`, `index.html`, `CLAUDE.md`, `docs/architecture.md`, `docs/conventions.md` (modify)
 
 ## Risks
+
 - Sound is the least predictable part. Tests can't judge it, so expect to tune it by ear.
-- If task 2 shows the swap cost decides the winner, stop and settle it before task 3. Changing it means updating decision 0002.
+- Merge sort's buffer copies are free, which works in its favour.

@@ -2,7 +2,7 @@
 
 Algorithms enter, one wins. A browser app that races sorting and pathfinding algorithms head to head on the same input, with sound, slow motion and instant replays.
 
-**Status:** skeleton. `src/core/` has the event types, seeded RNG and race clock. There are no algorithms, renderer or audio yet.
+**Status:** the sorting race works: four sorts, canvas lanes, sound, speed control and instant replay. Pathfinding is not built.
 
 ## Stack
 

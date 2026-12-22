@@ -3,10 +3,54 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
     <title>algoarena</title>
   </head>
   <body>
-    <main id="app"></main>
+    <main id="app">
+      <header>
+        <h1>algoarena</h1>
+        <p>Algorithms enter, one wins.</p>
+      </header>
+
+      <form id="setup">
+        <label>Seed <input name="seed" type="number" min="0" max="4294967295" step="1" value="1" required /></label>
+        <label>Bars <input name="size" type="number" min="16" max="128" step="1" value="64" required /></label>
+        <label>
+          Input
+          <select name="shape">
+            <option value="random">Random</option>
+            <option value="nearly-sorted">Nearly sorted</option>
+            <option value="reversed">Reversed</option>
+            <option value="few-unique">Few unique</option>
+          </select>
+        </label>
+        <button type="submit">Race</button>
+      </form>
+
+      <div id="controls">
+        <button type="button" id="pause">Play</button>
+        <label>
+          Speed
+          <select id="speed">
+            <option value="0.1">0.1x</option>
+            <option value="0.25">0.25x</option>
+            <option value="0.5">0.5x</option>
+            <option value="1" selected>1x</option>
+            <option value="2">2x</option>
+            <option value="4">4x</option>
+          </select>
+        </label>
+        <button type="button" id="replay">Instant replay</button>
+        <button type="button" id="skip">Skip to results</button>
+        <button type="button" id="mute" aria-pressed="false">Mute</button>
+        <span id="status" role="status"></span>
+      </div>
+
+      <canvas id="track" role="img" aria-label="Four sorting algorithms racing"></canvas>
+
+      <ol id="ranking" aria-live="polite"></ol>
+    </main>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

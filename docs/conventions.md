@@ -10,12 +10,11 @@
 
 ## Adding an algorithm
 
-This is the intended pattern. TODO(verify) once the first algorithm exists.
-
-1. Write a generator matching `Algorithm<Input, Event>` from `src/core/events.ts`.
+1. Write a generator matching `Algorithm<Input, Event>` from `src/core/events.ts`. Sorts live in `src/algorithms/sorting/sorts.ts` and may mutate the array they are given.
 2. Yield one event for each operation actually performed. Skipping one is cheating, because events decide the winner.
 3. Add no events for show. Visual flourishes belong in the renderer.
 4. A new event type needs an entry in `EVENT_COST`.
+5. Add a sort's id to `SortId` and its entry to `SORTS`. Lanes and ranking follow from that list, but `PANS` in `src/audio/sort-audio.ts` needs one position per lane, or the new lane is silent.
 
 ## Tests
 

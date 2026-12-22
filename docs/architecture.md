@@ -16,23 +16,25 @@ Slow motion changes the clock's rate. A replay seeks backwards and plays again.
 
 ## What exists
 
-| File                 | Role                                                          |
-| -------------------- | ------------------------------------------------------------- |
-| `src/main.ts`        | Entry point, loaded by `index.html`. Shows a placeholder page |
-| `src/core/events.ts` | Event types, the `Algorithm` type and `EVENT_COST`            |
-| `src/core/rng.ts`    | `createRng(seed)`                                             |
-| `src/core/clock.ts`  | `RaceClock`: play, pause, rate, seek, replay                  |
+| File                              | Role                                                             |
+| --------------------------------- | ---------------------------------------------------------------- |
+| `src/main.ts`                     | Entry point. Wires the controls and runs the frame loop          |
+| `src/core/events.ts`              | Event types, the `Algorithm` type and `EVENT_COST`               |
+| `src/core/rng.ts`                 | `createRng(seed)`                                                |
+| `src/core/clock.ts`               | `RaceClock`: play, pause, rate, seek, replay                     |
+| `src/core/trace.ts`               | Records a generator, totals its cost and maps ticks to events    |
+| `src/algorithms/sorting/sorts.ts` | Quick, merge, heap and bubble sort, listed in `SORTS`            |
+| `src/race/input.ts`               | Seeded input in four shapes                                      |
+| `src/race/sort-race.ts`           | Records every lane and ranks them by cost                        |
+| `src/race/sort-playback.ts`       | Rebuilds one lane's array at any tick                            |
+| `src/race/race-controller.ts`     | Drives the lanes from one clock, including instant replay        |
+| `src/render/sort-lanes.ts`        | Draws the lanes on a canvas                                      |
+| `src/audio/sort-audio.ts`         | Turns events into notes: pitch from bar height, one pan per lane |
 
-`RaceClock` never reads real time. The caller passes elapsed milliseconds to `advance()`, normally from `requestAnimationFrame`.
+`RaceClock` never reads real time. The caller passes elapsed milliseconds to `advance()`, from `requestAnimationFrame` in `main.ts`, which caps a frame at 100 ms so a hidden tab doesn't jump the race.
+
+Seeking backwards resets a lane to the input and reapplies its events. A race is only a few thousand events, so there are no snapshots.
 
 ## Planned, not built
 
-Names are provisional.
-
-- `src/core/trace.ts`: record a generator and total its cost
-- `src/algorithms/sorting/`: quick, merge, heap, bubble
 - `src/algorithms/pathfinding/`: BFS, Dijkstra, A*, greedy best-first
-- `src/render/`: canvas lanes
-- `src/audio/`: events to sound
-
-Open question: seeking backwards in a sort needs the array as it was at that tick. Replaying from the start is simplest. Add snapshots only if that proves slow.
