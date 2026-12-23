@@ -42,21 +42,21 @@ const breadthFirst: Pathfinder = function* (grid) {
 
 interface Candidate {
   cell: number;
-  /** Steps from the start. */
-  steps: number;
+  /** Cost of the cheapest known route from the start. */
+  spent: number;
   /** Lowest goes first, then lowest `tie`, then whichever was added first. */
   priority: number;
   tie: number;
 }
 
-type Rank = (steps: number, toGoal: number) => Pick<Candidate, "priority" | "tie">;
+type Rank = (spent: number, toGoal: number) => Pick<Candidate, "priority" | "tie">;
 
 function bestFirst(rank: Rank): Pathfinder {
   return function* (grid) {
-    const candidate = (cell: number, steps: number): Candidate => ({
+    const candidate = (cell: number, spent: number): Candidate => ({
       cell,
-      steps,
-      ...rank(steps, manhattan(grid, cell, grid.goal)),
+      spent,
+      ...rank(spent, manhattan(grid, cell, grid.goal)),
     });
     const parents = new Map<number, number>();
     const visited = new Set<number>();
@@ -68,7 +68,7 @@ function bestFirst(rank: Rank): Pathfinder {
         b.priority < a.priority || (b.priority === a.priority && b.tie < a.tie) ? b : a,
       );
       frontier.splice(frontier.indexOf(best), 1);
-      const { cell, steps } = best;
+      const { cell, spent } = best;
       visited.add(cell);
       yield { type: "visit", cell };
       if (cell === grid.goal) {
@@ -77,22 +77,23 @@ function bestFirst(rank: Rank): Pathfinder {
       }
       for (const next of neighbours(grid, cell)) {
         if (visited.has(next)) continue;
+        const through = spent + (grid.costs[next] as number);
         const waiting = frontier.findIndex((other) => other.cell === next);
         const known = frontier[waiting];
         if (known) {
-          if (known.steps <= steps + 1) continue;
+          if (known.spent <= through) continue;
           frontier.splice(waiting, 1);
         }
         parents.set(next, cell);
-        frontier.push(candidate(next, steps + 1));
+        frontier.push(candidate(next, through));
       }
     }
   };
 }
 
-const dijkstra = bestFirst((steps) => ({ priority: steps, tie: 0 }));
-const aStar = bestFirst((steps, toGoal) => ({ priority: steps + toGoal, tie: toGoal }));
-const greedy = bestFirst((_steps, toGoal) => ({ priority: toGoal, tie: 0 }));
+const dijkstra = bestFirst((spent) => ({ priority: spent, tie: 0 }));
+const aStar = bestFirst((spent, toGoal) => ({ priority: spent + toGoal, tie: toGoal }));
+const greedy = bestFirst((_spent, toGoal) => ({ priority: toGoal, tie: 0 }));
 
 export const PATHFINDERS: readonly { id: PathfinderId; name: string; run: Pathfinder }[] = [
   { id: "bfs", name: "Breadth-first", run: breadthFirst },

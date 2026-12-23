@@ -7,11 +7,12 @@ import { type Mode, raceLabel, toResults } from "./mode";
 
 export const pathMode: Mode = {
   load(data) {
+    const layout = data.get("layout") as GridInputOptions["layout"];
     const race = createPathRace(
       {
         seed: Number(data.get("seed")),
         size: data.get("gridSize") as GridInputOptions["size"],
-        layout: data.get("layout") as GridInputOptions["layout"],
+        layout,
       },
       data.getAll("algos") as PathfinderId[],
     );
@@ -26,9 +27,10 @@ export const pathMode: Mode = {
           audio?.play(index, pathPitches(lane.newEvents, lane.grid));
         });
       },
-      results: toResults(race.lanes, race.ranking, ({ steps }) =>
-        steps === undefined ? "no route" : `${steps} steps`,
-      ),
+      results: toResults(race.lanes, race.ranking, ({ steps, routeCost }) => {
+        if (steps === undefined) return "no route";
+        return layout === "mud" ? `${steps} steps, route cost ${routeCost}` : `${steps} steps`;
+      }),
     };
   },
 };

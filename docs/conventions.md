@@ -26,4 +26,4 @@ The roster gives the algorithm its chip, and lanes and ranking follow from the c
 - Tests sit next to the code as `*.test.ts` and run in Node, without a DOM.
 - Pass elapsed time in explicitly. Don't use real timers.
 - Test sorts by applying their events to a copy of the input and checking the result is sorted, including empty, single-item, duplicate and already sorted input.
-- Test pathfinders on solvable and unsolvable grids. Check that BFS, Dijkstra and A* find shortest routes.
+- Test pathfinders on solvable and unsolvable grids. Check that BFS finds the fewest steps, and that Dijkstra and A\* find the cheapest route.

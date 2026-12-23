@@ -45,6 +45,15 @@ describe("results", () => {
     expect(sort.results.every((result) => result.detail === undefined)).toBe(true);
     for (const { detail } of path.results) expect(detail).toMatch(/^(\d+ steps|no route)$/);
   });
+
+  it("add the route cost on mud", () => {
+    const mud = pathMode.load(
+      formData({ seed: "3", gridSize: "medium", layout: "mud" }, DEFAULT_LINEUP.path),
+    );
+    for (const { detail } of mud.results) {
+      expect(detail).toMatch(/^(\d+ steps, route cost \d+|no route)$/);
+    }
+  });
 });
 
 describe("lineup", () => {

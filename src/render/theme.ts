@@ -13,6 +13,7 @@ export const THEME = {
   muted: "#8b93a7",
   open: "#222839",
   wall: "#5b6378",
+  mud: "#5a3f28",
   compare: "#ffffff",
   write: "#facc15",
   route: "#facc15",

@@ -15,6 +15,7 @@ const path = { seed: "7", gridSize: "large", layout: "maze" };
 const modes: [RaceMode, Record<string, string>, string[]][] = [
   ["sort", sort, ["quick", "heap"]],
   ["path", path, ["bfs", "astar", "greedy"]],
+  ["path", { ...path, layout: "mud" }, ["dijkstra", "astar"]],
 ];
 
 describe("formatRaceLink", () => {

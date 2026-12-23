@@ -24,7 +24,7 @@ const SHAPES: Record<InputShape, true> = {
   "few-unique": true,
 };
 const GRID_SIZES: Record<GridSize, true> = { small: true, medium: true, large: true };
-const LAYOUTS: Record<GridLayout, true> = { scatter: true, maze: true };
+const LAYOUTS: Record<GridLayout, true> = { scatter: true, maze: true, mud: true };
 
 type Check = (value: string) => boolean;
 

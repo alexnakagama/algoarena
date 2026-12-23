@@ -1,8 +1,8 @@
-import { type Grid, neighbours } from "../core/grid";
+import { type Grid, MUD_COST, neighbours } from "../core/grid";
 import { createRng, type Rng } from "../core/rng";
 
 export type GridSize = "small" | "medium" | "large";
-export type GridLayout = "scatter" | "maze";
+export type GridLayout = "scatter" | "maze" | "mud";
 
 export interface GridInputOptions {
   seed: number;
@@ -18,6 +18,9 @@ const DIMENSIONS: Readonly<Record<GridSize, { width: number; height: number }>> 
 };
 
 const SCATTER_DENSITY = 0.28;
+/** Fewer walls than scatter, to leave room for detours round the mud. */
+const MUD_WALL_DENSITY = 0.12;
+const MUD_SHARE = 0.3;
 /** The share of a maze's inner walls knocked through, so there is more than one route. */
 const EXTRA_OPENINGS = 0.1;
 
@@ -29,23 +32,45 @@ export function createGridInput({ seed, size, layout }: GridInputOptions): Grid 
     width,
     height,
     walls: new Array<boolean>(width * height).fill(layout === "maze"),
+    costs: new Array<number>(width * height).fill(1),
     start: 0,
     goal: width * height - 1,
   };
   if (layout === "maze") carveMaze(grid, rng);
-  else scatter(grid, rng);
+  else if (layout === "scatter") scatter(grid, rng, SCATTER_DENSITY);
+  else {
+    scatter(grid, rng, MUD_WALL_DENSITY);
+    spreadMud(grid, rng);
+  }
   return grid;
 }
 
-function scatter(grid: Grid, rng: Rng): void {
+function scatter(grid: Grid, rng: Rng, density: number): void {
   const { width, height, walls, start, goal } = grid;
-  for (let cell = 0; cell < walls.length; cell++) walls[cell] = rng() < SCATTER_DENSITY;
+  for (let cell = 0; cell < walls.length; cell++) walls[cell] = rng() < density;
   walls[start] = false;
   walls[goal] = false;
   if (reaches(grid)) return;
   // Along the top, then down the right-hand side.
   walls.fill(false, 0, width);
   for (let y = 1; y < height; y++) walls[y * width + width - 1] = false;
+}
+
+/** Round patches of mud on the open cells, never on the start or goal. */
+function spreadMud({ width, walls, costs, start, goal }: Grid, rng: Rng): void {
+  let remaining = Math.round(costs.length * MUD_SHARE);
+  while (remaining > 0) {
+    const centre = Math.floor(rng() * costs.length);
+    const radius = 1 + rng() * 2;
+    for (let cell = 0; cell < costs.length; cell++) {
+      const dx = (cell % width) - (centre % width);
+      const dy = Math.floor(cell / width) - Math.floor(centre / width);
+      if (Math.hypot(dx, dy) > radius) continue;
+      if (walls[cell] || costs[cell] === MUD_COST || cell === start || cell === goal) continue;
+      costs[cell] = MUD_COST;
+      remaining--;
+    }
+  }
 }
 
 function reaches(grid: Grid): boolean {

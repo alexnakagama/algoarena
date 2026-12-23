@@ -18,6 +18,8 @@ export interface PathLane {
   trace: Trace<PathEvent>;
   /** Length of the route found. Absent if there is none. */
   steps: number | undefined;
+  /** What the route costs to walk, start cell excluded. Absent if there is none. */
+  routeCost: number | undefined;
 }
 
 export interface PathRace {
@@ -29,7 +31,7 @@ export interface PathRace {
   ranking: Placing<PathfinderId>[];
 }
 
-const copy = (grid: Grid): Grid => ({ ...grid, walls: [...grid.walls] });
+const copy = (grid: Grid): Grid => ({ ...grid, walls: [...grid.walls], costs: [...grid.costs] });
 
 export function createPathRace(
   options: GridInputOptions,
@@ -39,8 +41,13 @@ export function createPathRace(
   const lanes = pickLineup(PATHFINDERS, ids).map(({ id, name, run }) => {
     const own = copy(grid);
     const trace = recordTrace(run(own));
-    const cells = trace.events.filter((event) => event.type === "path").length;
-    return { id, name, grid: own, trace, steps: cells === 0 ? undefined : cells - 1 };
+    const path = trace.events.filter((event) => event.type === "path");
+    const found = path.length > 0;
+    const steps = found ? path.length - 1 : undefined;
+    const routeCost = found
+      ? path.slice(1).reduce((sum, { cell }) => sum + (own.costs[cell] as number), 0)
+      : undefined;
+    return { id, name, grid: own, trace, steps, routeCost };
   });
   return {
     grid,

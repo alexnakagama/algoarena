@@ -23,9 +23,36 @@ const unsolvable: Grid = {
   width: 3,
   height: 3,
   walls: [false, false, false, false, false, true, false, true, false],
+  costs: new Array<number>(9).fill(1),
   start: 0,
   goal: 8,
 };
+
+/** Mud on the direct route along the top, with a longer way round underneath. */
+const muddy: Grid = {
+  width: 4,
+  height: 2,
+  walls: new Array<boolean>(8).fill(false),
+  costs: [1, 5, 5, 1, 1, 1, 1, 1],
+  start: 0,
+  goal: 3,
+};
+
+describe("mud", () => {
+  const path = (id: string) => {
+    const run = PATHFINDERS.find((pathfinder) => pathfinder.id === id)?.run;
+    return [...(run?.(muddy) ?? [])].filter(({ type }) => type === "path").map(({ cell }) => cell);
+  };
+
+  it("is walked round by Dijkstra and A*", () => {
+    expect(path("dijkstra")).toEqual([0, 4, 5, 6, 7, 3]);
+    expect(path("astar")).toEqual([0, 4, 5, 6, 7, 3]);
+  });
+
+  it("is ignored by BFS", () => {
+    expect(path("bfs")).toEqual([0, 1, 2, 3]);
+  });
+});
 
 describe.each(PATHFINDERS)("$name", ({ id, run }) => {
   const search = (grid: Grid) => {

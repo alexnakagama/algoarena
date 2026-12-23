@@ -5,7 +5,7 @@ Algorithms enter, one wins. A browser app that races sorting and pathfinding alg
 ## What races
 
 - **Sorting:** quick, merge, heap and bubble sort, on random, nearly sorted, reversed or few-unique input.
-- **Pathfinding:** BFS, Dijkstra, A\* and greedy best-first, on scattered walls or a maze.
+- **Pathfinding:** BFS, Dijkstra, A\* and greedy best-first, on scattered walls, a maze, or mud that costs five times as much to cross.
 
 Pick which two to four of them race.
 

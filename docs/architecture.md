@@ -24,11 +24,11 @@ Slow motion changes the clock's rate. A replay seeks backwards and plays again.
 | `src/core/rng.ts`                           | `createRng(seed)`                                                                           |
 | `src/core/clock.ts`                         | `RaceClock`: play, pause, rate, seek, replay                                                |
 | `src/core/trace.ts`                         | Records a generator, totals its cost and maps ticks to events                               |
-| `src/core/grid.ts`                          | The `Grid` type, `neighbours` and `manhattan`                                               |
+| `src/core/grid.ts`                          | The `Grid` type, `MUD_COST`, `neighbours` and `manhattan`                                   |
 | `src/algorithms/sorting/sorts.ts`           | Quick, merge, heap and bubble sort, listed in `SORTS`                                       |
 | `src/algorithms/pathfinding/pathfinders.ts` | BFS, Dijkstra, A\* and greedy best-first, listed in `PATHFINDERS`                           |
 | `src/race/input.ts`                         | Seeded input in four shapes                                                                 |
-| `src/race/grid-input.ts`                    | Seeded solvable grids: scattered walls or a maze, in three sizes                            |
+| `src/race/grid-input.ts`                    | Seeded solvable grids: scattered walls, a maze or mud, in 3 sizes                           |
 | `src/race/lineup.ts`                        | Which algorithms may race together, and the default lineup                                  |
 | `src/race/sort-race.ts`                     | Records the chosen sorting lanes and creates their controller                               |
 | `src/race/path-race.ts`                     | Records the chosen pathfinding lanes and creates their controller                           |

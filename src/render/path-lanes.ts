@@ -7,6 +7,7 @@ import { LABEL_HEIGHT, LANE_GAP, laneColor, PADDING, THEME } from "./theme";
 const TWO_COLUMN_WIDTH = 480;
 const MIN_ALPHA = 0.25;
 const MAX_ALPHA = 0.8;
+const MUD_COVER = 0.75;
 const GLOW = 8;
 
 /** Lanes go two to a row, or one below a phone-sized width. */
@@ -77,15 +78,20 @@ function drawGrid(
   // Fixed for the whole race, so a cell keeps its shade as the search goes on.
   const openCells = grid.walls.filter((wall) => !wall).length;
 
+  const isMud = (cell: number) => (grid.costs[cell] as number) > 1;
+
   const styleOf = (cell: number): { fill: string; alpha?: number; glow?: boolean } => {
     if (cell === grid.start) return { fill: THEME.start };
     if (cell === grid.goal) return { fill: THEME.goal };
     if (grid.walls[cell]) return { fill: THEME.wall };
     if (cell === active) return { fill: color, glow: true };
-    if (route.has(cell)) return { fill: THEME.route };
+    // The route and the visited tint let more of the mud underneath show.
+    const cover = isMud(cell) ? MUD_COVER : 1;
+    if (route.has(cell)) return { fill: THEME.route, alpha: cover };
     const order = visitOrder[cell];
-    if (!order) return { fill: THEME.open };
-    return { fill: color, alpha: MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * (order / openCells) };
+    if (!order) return { fill: isMud(cell) ? THEME.mud : THEME.open };
+    const tint = MIN_ALPHA + (MAX_ALPHA - MIN_ALPHA) * (order / openCells);
+    return { fill: color, alpha: tint * cover };
   };
 
   grid.walls.forEach((_, cell) => {
@@ -96,6 +102,13 @@ function drawGrid(
     const cellWidth = snap(originX + (column + 1) * side) - x - gap;
     const cellHeight = snap(originY + (row + 1) * side) - y - gap;
     const { fill, alpha = 1, glow = false } = styleOf(cell);
+    // Opaque mud goes under anything translucent, so it still reads through.
+    if (alpha < 1 && isMud(cell)) {
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = THEME.mud;
+      ctx.shadowBlur = 0;
+      ctx.fillRect(x, y, cellWidth, cellHeight);
+    }
     ctx.globalAlpha = alpha;
     ctx.fillStyle = fill;
     ctx.shadowColor = fill;

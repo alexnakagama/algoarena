@@ -1,8 +1,12 @@
+export const MUD_COST = 5;
+
 /** A walled grid. Cells are flat indices: `y * width + x`. */
 export interface Grid {
   width: number;
   height: number;
   walls: boolean[];
+  /** The cost to enter each cell. */
+  costs: number[];
   start: number;
   goal: number;
 }

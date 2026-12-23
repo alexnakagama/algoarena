@@ -21,6 +21,7 @@ describe("pathPitches", () => {
     width: 3,
     height: 3,
     walls: new Array<boolean>(9).fill(false),
+    costs: new Array<number>(9).fill(1),
     start: 0,
     goal: 8,
   };
